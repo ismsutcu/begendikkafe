@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beğendik Kafe</title>
+<meta name="claude:search" content="Beğendik Kafe için online sipariş sayfası. Resimli menüden ücretsiz seçeneklerle ürün seçilir, sepet WhatsApp ile gönderilir. Yönetim bölümünde ürün eklenip çıkarılır.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);color-scheme:light;--bg:#f3f6f2;--card:#fff;--tx:#15241b;--ac:#14523a;--on:#fff;--hi:#f2b33d;--ln:#cfdad1}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c15;--card:#172a20;--tx:#eaf2ec;--ac:#8fd0ad;--on:#0f1c15;--ln:#2e4a3a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1c15;--card:#172a20;--tx:#eaf2ec;--ac:#8fd0ad;--on:#0f1c15;--ln:#2e4a3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}h1{margin:0;font:700 1.25rem Georgia,serif;color:var(--ac);flex:1}h2{color:var(--ac);font-size:1.25rem}
+header{position:sticky;top:env(safe-area-inset-top,0);z-index:9;background:var(--bg);border-bottom:4px solid var(--hi);padding:8px 0}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0);background:var(--bg);z-index:10}.ust{display:flex;align-items:center;gap:8px}.wa{text-align:right;font-size:.8rem;font-weight:700;text-decoration:none}nav{display:flex;gap:8px;overflow-x:auto;margin-top:8px}nav button{white-space:nowrap;padding:6px 12px}#sepet:not([open]){display:none}#sepet,h2,#menu{scroll-margin-top:180px}nav button[aria-pressed=true]{background:var(--ac);color:var(--on)}.g{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}.g .k{margin:0;overflow-wrap:anywhere}.g img,.g .bos{height:200px}.g img{object-fit:contain}.g button{width:100%}@media(min-width:800px){main{max-width:1000px}.g{grid-template-columns:repeat(3,minmax(0,1fr))}}.ac{font-size:.9rem;line-height:1.4;height:2.8em;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.yer{height:1.45em;margin:8px 0}footer{text-align:center;margin:24px 0}a{color:var(--ac)}
+.k{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:12px 0}
+.k img,.bos{width:100%;height:170px;object-fit:cover;border-radius:8px}.bos{display:grid;place-items:center;background:var(--ln)}
+input,select,textarea{width:100%;padding:10px;margin:4px 0;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px}
+button,.btn{font:600 1rem system-ui;padding:11px 14px;border:0;border-radius:8px;background:var(--ac);color:var(--on);cursor:pointer;text-decoration:none;display:inline-block}
+.ik{background:transparent;color:var(--ac);border:1px solid var(--ln)}
+.sat{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+summary{cursor:pointer;margin:8px 0;color:var(--ac);font-weight:600}
+</style></head><body><main>
+<header><div class="ust"><svg id="logo" viewBox="0 0 100 100" width="52" role="img" aria-label="Beğendik Kafe logosu" style="touch-action:manipulation;user-select:none"><circle cx="50" cy="50" r="48" fill="#14523a" stroke="#f2b33d" stroke-width="4"/><path d="M50 48C25 33 33 12 50 25C67 12 75 33 50 48Z" fill="#f2b33d"/><text x="50" y="78" text-anchor="middle" font-family="Georgia,serif" font-size="28" font-weight="700" fill="#fff">BK</text></svg><h1>Beğendik Kafe</h1><div style="text-align:right"><a class="wa" style="display:block" href="https://wa.me/905051349359" target="_blank" rel="noopener">WhatsApp hattı<br>0505 134 93 59</a><button id="sac" style="margin-top:4px;padding:6px 10px;font-size:.85rem">Sepetim (0)</button></div></div><nav id="nav" aria-label="Menüler"></nav></header>
+<details id="sepet" class="k"><summary id="sbas">Sepetim</summary><div id="liste"></div>
+<input id="ad" placeholder="Adı Soyadı" autocomplete="name">
+<input id="telno" type="tel" placeholder="Telefon numaranız" autocomplete="tel">
+<select id="tes"><option>Adrese gönder</option><option>Gel al</option></select>
+<textarea id="adres" placeholder="Adresi" rows="2"></textarea>
+<textarea id="not" placeholder="Sipariş notu" rows="2"></textarea>
+<select id="ode"><option value="">Ödeme seçin</option><option>İyzico Link ile ödeme</option><option>IBAN ile ödeme (İsmail Sütçü)</option><option>Teslimde kart ile ödeme</option><option>Teslimde nakit ödeme</option></select>
+<p id="uy" role="alert"></p><a class="btn" id="gonder" href="#" target="_blank" rel="noopener">Siparişi WhatsApp ile gönder</a></details>
+<section id="menu"></section>
+<section id="yon" class="k" hidden><h2>Ürün yönetimi</h2>
+<p>Değişiklikler yalnızca bu cihazda saklanır.</p>
+<h3>Kategoriler</h3><input id="kad" placeholder="Yeni kategori adı"><button id="kekle">Kategori ekle</button><p id="kuy" role="alert"></p><div id="klist"></div>
+<h3>Ürünler</h3><select id="ykat" aria-label="Kategori"></select><input id="yad" placeholder="Ürün / menü adı"><input id="yfi" type="number" min="0" placeholder="Fiyat (₺)"><input id="yac" placeholder="Açıklama (isteğe bağlı)"><label style="display:block"><input id="ysc" type="checkbox" checked style="width:auto"> Ücretsiz seçenekler olsun</label>
+<label>Resim<input id="yres" type="file" accept="image/*"></label>
+<button id="ekle">Ürünü ekle</button> <button id="don" class="ik">Menüye dön</button><div id="ylist"></div></section>
+<footer>İsmail Sütçü<br>Reşadiye Mah. Şehit Teğmen Yavuzer Cad. No. 47<br>Çorlu / Tekirdağ</footer>
+</main>
+<script>
+const $=i=>document.getElementById(i),tl=n=>n+'.- ₺',esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let U=[{a:'Menü 1: Bizim Köfte, 200 gr.',f:350},{a:'Menü 2: Bizim Köfte, 300 gr.',f:520},{a:'Menü 3: Bizim Köfte, 500 gr.',f:860}],S=[];
+let K=['Köfteler'];
+try{U=JSON.parse(localStorage.getItem('bk'))||U;K=JSON.parse(localStorage.getItem('bkk'))||K}catch(e){}
+U.forEach(u=>u.k=u.k||K[0]||'Köfteler');
+const SEC={Ekmek:['İstiyorum','İstemiyorum'],'Yanına birini seçin':['İstemiyorum','Çoban salata (soğanlı)','Çoban salata (soğansız)','Piyaz (soğanlı)','Piyaz (soğansız)','Tatlı: Sütlaç','Tatlı: Revani','Tatlı: Kemalpaşa']};
+const res=u=>u.r?`<img src="${u.r}" alt="${esc(u.a)}">`:'<div class="bos">Resim eklenmedi</div>';
+let G='';
+function ciz(){
+if(!K.includes(G))G='';
+const kart=(u,i)=>`<article class="k">${res(u)}<div class="sat"><b>${esc(u.a)}</b><b style="white-space:nowrap">${tl(u.f)}</b></div><div class="ac">${esc(u.d||'')}</div>
+${u.s===false?'<div class="yer"></div>':`<details><summary>Ücretsiz seçenekler</summary>${Object.entries(SEC).map(([k,v])=>`<label>${k}<select data-ad="${k}">${k==='Ekmek'?'<option value="">Seçin</option>':''}${v.map(x=>`<option>${x}</option>`).join('')}</select></label>`).join('')}</details>`}
+<p hidden role="alert">Ekmek istiyor musunuz, seçin.</p><button data-e="${i}">Sepete ekle</button></article>`;
+$('menu').innerHTML=K.filter(k=>!G||k===G).map(k=>{const h=U.map((u,i)=>u.k===k?kart(u,i):'').join('');return h?`<h2 id="c${K.indexOf(k)}">${esc(k)}</h2><div class="g">${h}</div>`:''}).join('')||'<p>Menüde henüz ürün yok.</p>';
+$('nav').innerHTML=['',...K].map(k=>`<button class="ik" data-git="${esc(k)}" aria-pressed="${k===G}">${esc(k)||'Tümü'}</button>`).join('');
+$('ykat').innerHTML=K.map(k=>`<option>${esc(k)}</option>`).join('');
+$('klist').innerHTML=K.map((k,i)=>`<div class="sat"><span>${esc(k)}</span><button class="ik" data-ks="${i}">Çıkar</button></div>`).join('');
+$('ylist').innerHTML=U.map((u,i)=>`<div class="sat"><span>${esc(u.a)}, ${tl(u.f)}</span><button class="ik" data-sil="${i}">Çıkar</button></div><input data-ed="${i}" data-f="a" value="${esc(u.a)}" aria-label="Ürün adı"><input data-ed="${i}" data-f="f" type="number" min="1" value="${u.f}" aria-label="Fiyat"><select data-ed="${i}" data-f="k" aria-label="Kategori">${K.map(k=>`<option${k===u.k?' selected':''}>${esc(k)}</option>`).join('')}</select><label>Resmi değiştir<input data-ed="${i}" data-f="r" type="file" accept="image/*"></label><input data-ac="${i}" value="${esc(u.d||'')}" placeholder="Açıklama yazın" aria-label="Açıklama"><label style="display:block;margin-bottom:14px"><input type="checkbox" data-sc="${i}" ${u.s===false?'':'checked'} style="width:auto"> Ücretsiz seçenekler</label>`).join('')}
+function sepet(){
+const t=S.reduce((n,x)=>n+x.f,0);
+$('sac').textContent=`Sepetim (${S.length})`;
+$('sbas').textContent=`Sepetim (${S.length} ürün, ${tl(t)})`;
+$('liste').innerHTML=S.length?S.map((x,i)=>`<div class="sat"><span>${esc(x.a)}<br><small>${x.o}</small></span><span>${tl(x.f)} <button class="ik" data-c="${i}" aria-label="Sepetten çıkar">×</button></span></div>`).join('')+`<div class="sat"><b>Toplam</b><b>${tl(t)}</b></div>`:'<p>Sepetiniz boş, menüden ürün ekleyin.</p>'}
+function kaydet(){try{localStorage.setItem('bk',JSON.stringify(U));localStorage.setItem('bkk',JSON.stringify(K))}catch(e){alertYaz('Kaydedilemedi, resim çok büyük olabilir.')}ciz()}
+const alertYaz=m=>$('uy').textContent=m;
+let n=0,z;$('logo').onclick=()=>{clearTimeout(z);z=setTimeout(()=>n=0,1500);if(++n===5){n=0;$('yon').hidden=false;$('yon').scrollIntoView()}};
+document.addEventListener('click',e=>{const d=e.target.dataset;
+if(d.e!==undefined){const k=e.target.closest('article'),h=k.querySelector('[role=alert]');
+const ek=k.querySelector('[data-ad="Ekmek"]');
+if(ek&&!ek.value){h.hidden=false;k.querySelector('details').open=true;return}h.hidden=true;
+const o=[...k.querySelectorAll('select')].map(x=>x.dataset.ad==='Ekmek'?(x.value==='İstiyorum'?'Ekmekli':'Ekmeksiz'):x.value).filter(x=>x!=='İstemiyorum');
+S.push({a:U[d.e].a,f:U[d.e].f,o:o.join(', ')});sepet();e.target.textContent='Sepete eklendi'}
+if(d.ks!==undefined){if(U.some(u=>u.k===K[d.ks]))$('kuy').textContent='Önce bu kategorideki ürünleri çıkarın.';else{K.splice(d.ks,1);$('kuy').textContent='';kaydet()}}
+if(d.git!==undefined){G=d.git;ciz();$('menu').scrollIntoView()}
+if(d.c!==undefined){S.splice(d.c,1);sepet()}
+if(d.sil!==undefined){if(e.target.textContent==='Emin misiniz?'){U.splice(d.sil,1);kaydet()}else e.target.textContent='Emin misiniz?'}});
+$('kekle').onclick=()=>{const k=$('kad').value.trim();if(!k||K.includes(k))return;K.push(k);$('kad').value='';kaydet()};
+$('sac').onclick=()=>{const p=$('sepet');p.open=!p.open;if(p.open)p.scrollIntoView()};
+document.addEventListener('input',e=>{const i=e.target.dataset.ac;if(i===undefined)return;U[i].d=e.target.value;try{localStorage.setItem('bk',JSON.stringify(U))}catch(x){}});
+document.addEventListener('change',e=>{const i=e.target.dataset.sc;if(i===undefined)return;U[i].s=e.target.checked;try{localStorage.setItem('bk',JSON.stringify(U))}catch(x){}});
+function kucult(d,son){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),o=Math.min(1,600/im.width);c.width=im.width*o;c.height=im.height*o;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);son(c.toDataURL('image/jpeg',.7))};im.src=fr.result};fr.readAsDataURL(d)}
+document.addEventListener('change',e=>{const t=e.target,i=t.dataset.ed,f=t.dataset.f;if(i===undefined)return;const u=U[i];
+if(f==='r'){if(t.files[0])kucult(t.files[0],r=>{u.r=r;kaydet()});return}
+const v=f==='f'?+t.value:t.value.trim();if(!v||v<0){t.value=u[f];return}u[f]=v;try{localStorage.setItem('bk',JSON.stringify(U))}catch(x){}});
+$('don').onclick=()=>{$('yon').hidden=true;G='';ciz();window.scrollTo(0,0)};
+$('ekle').onclick=()=>{const a=$('yad').value.trim(),f=+$('yfi').value,d=$('yres').files[0];const k=$('ykat').value;if(!a||!f||!k){$('yad').focus();return}
+const bitir=r=>{U.push({a,f,r,k,d:$('yac').value.trim(),s:$('ysc').checked});$('ysc').checked=true;$('yac').value='';kaydet();$('yad').value=$('yfi').value=$('yres').value=''};
+if(!d)return bitir();kucult(d,bitir)};
+$('gonder').onclick=e=>{const ad=$('ad').value.trim(),adr=$('adres').value.trim(),gel=$('tes').value==='Gel al',o=$('ode').value;
+const tel=$('telno').value.trim();
+if(!S.length||!ad||tel.replace(/\D/g,'').length<10||(!gel&&!adr)||!o){e.preventDefault();alertYaz('Ürün, ad soyad, telefon, adres ve ödeme seçimini tamamlayın.');return}
+const c='\n--------------------\n';
+alertYaz('');const m=`Beğendik Kafe siparişi\n${S.map(x=>`- ${x.a} (${x.o||'seçeneksiz'}) ${tl(x.f)}`).join('\n')}\nToplam: ${tl(S.reduce((n,x)=>n+x.f,0))}${c}Ad Soyad: ${ad}\nTelefon: ${tel}\n${$('tes').value}${gel?'':': '+adr}${c}Not: ${$('not').value}${c}Ödeme: ${o}${c}`;
+e.target.href='https://wa.me/905051349359?text='+encodeURIComponent(m)};
+ciz();sepet();
+</script></body></html>

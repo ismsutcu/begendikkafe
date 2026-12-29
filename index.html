@@ -17,8 +17,14 @@ button,.btn{font:600 1rem system-ui;padding:11px 14px;border:0;border-radius:8px
 .ik{background:transparent;color:var(--ac);border:1px solid var(--ln)}
 .sat{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
 summary{cursor:pointer;margin:8px 0;color:var(--ac);font-weight:600}
-</style></head><body><main>
-<header><div class="ust"><svg id="logo" viewBox="0 0 100 100" width="52" role="img" aria-label="Beğendik Kafe logosu" style="touch-action:manipulation;user-select:none"><circle cx="50" cy="50" r="48" fill="#14523a" stroke="#f2b33d" stroke-width="4"/><path d="M50 48C25 33 33 12 50 25C67 12 75 33 50 48Z" fill="#f2b33d"/><text x="50" y="78" text-anchor="middle" font-family="Georgia,serif" font-size="28" font-weight="700" fill="#fff">BK</text></svg><h1>Beğendik Kafe</h1><div style="text-align:right"><a class="wa" style="display:block" href="https://wa.me/905051349359" target="_blank" rel="noopener">WhatsApp hattı<br>0505 134 93 59</a><button id="sac" style="margin-top:4px;padding:6px 10px;font-size:.85rem">Sepetim (0)</button></div></div><nav id="nav" aria-label="Menüler"></nav></header>
+.canli-rozet{font-size:.75rem;font-weight:700;color:#14523a;background:#d1fae5;padding:2px 8px;border-radius:12px;display:inline-block;margin-top:2px}
+</style>
+<!-- Firebase SDK (Compat sürümü - tek dosya HTML için en kararlısı) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head><body><main>
+<header><div class="ust"><svg id="logo" viewBox="0 0 100 100" width="52" role="img" aria-label="Beğendik Kafe logosu" style="touch-action:manipulation;user-select:none"><circle cx="50" cy="50" r="48" fill="#14523a" stroke="#f2b33d" stroke-width="4"/><path d="M50 48C25 33 33 12 50 25C67 12 75 33 50 48Z" fill="#f2b33d"/><text x="50" y="78" text-anchor="middle" font-family="Georgia,serif" font-size="28" font-weight="700" fill="#fff">BK</text></svg><div><h1>Beğendik Kafe</h1><span id="durum" class="canli-rozet">Bağlanıyor...</span></div><div style="text-align:right;margin-left:auto"><a class="wa" style="display:block" href="https://wa.me/905051349359" target="_blank" rel="noopener">WhatsApp hattı<br>0505 134 93 59</a><button id="sac" style="margin-top:4px;padding:6px 10px;font-size:.85rem">Sepetim (0)</button></div></div><nav id="nav" aria-label="Menüler"></nav></header>
 <details id="sepet" class="k"><summary id="sbas">Sepetim</summary><div id="liste"></div>
 <input id="ad" placeholder="Adı Soyadı" autocomplete="name">
 <input id="telno" type="tel" placeholder="Telefon numaranız" autocomplete="tel">
@@ -28,23 +34,87 @@ summary{cursor:pointer;margin:8px 0;color:var(--ac);font-weight:600}
 <select id="ode"><option value="">Ödeme seçin</option><option>İyzico Link ile ödeme</option><option>IBAN ile ödeme (İsmail Sütçü)</option><option>Teslimde kart ile ödeme</option><option>Teslimde nakit ödeme</option></select>
 <p id="uy" role="alert"></p><a class="btn" id="gonder" href="#" target="_blank" rel="noopener">Siparişi WhatsApp ile gönder</a></details>
 <section id="menu"></section>
-<section id="yon" class="k" hidden><h2>Ürün yönetimi</h2>
-<p>Değişiklikler yalnızca bu cihazda saklanır.</p>
-<h3>Kategoriler</h3><input id="kad" placeholder="Yeni kategori adı"><button id="kekle">Kategori ekle</button><p id="kuy" role="alert"></p><div id="klist"></div>
-<h3>Ürünler</h3><select id="ykat" aria-label="Kategori"></select><input id="yad" placeholder="Ürün / menü adı"><input id="yfi" type="number" min="0" placeholder="Fiyat (₺)"><input id="yac" placeholder="Açıklama (isteğe bağlı)"><label style="display:block"><input id="ysc" type="checkbox" checked style="width:auto"> Ücretsiz seçenekler olsun</label>
-<label>Resim<input id="yres" type="file" accept="image/*"></label>
-<button id="ekle">Ürünü ekle</button> <button id="don" class="ik">Menüye dön</button><div id="ylist"></div></section>
+
+<section id="yon" class="k" hidden>
+<h2>Ürün yönetimi</h2>
+<div id="girisKutusu">
+  <p>Değişiklikleri tüm cihazlarda canlı yayınlamak için yönetici girişi yapın.</p>
+  <input id="gEmail" type="email" placeholder="Yönetici E-posta">
+  <input id="gSifre" type="password" placeholder="Şifre">
+  <button id="girisYap">Giriş Yap</button>
+  <p id="gUy" role="alert" style="color:#c00"></p>
+</div>
+<div id="yonIcerik" hidden>
+  <div class="sat">
+    <p id="yonDurum" style="color:#14523a;font-weight:700;margin:0">Canlı Firebase bağlantısı aktif.</p>
+    <button id="cikisYap" class="ik">Çıkış</button>
+  </div>
+  <h3>Kategoriler</h3><input id="kad" placeholder="Yeni kategori adı"><button id="kekle">Kategori ekle</button><p id="kuy" role="alert"></p><div id="klist"></div>
+  <h3>Ürünler</h3><select id="ykat" aria-label="Kategori"></select><input id="yad" placeholder="Ürün / menü adı"><input id="yfi" type="number" min="0" placeholder="Fiyat (₺)"><input id="yac" placeholder="Açıklama (isteğe bağlı)"><label style="display:block"><input id="ysc" type="checkbox" checked style="width:auto"> Ücretsiz seçenekler olsun</label>
+  <label>Resim<input id="yres" type="file" accept="image/*"></label>
+  <button id="ekle">Ürünü ekle</button> <button id="don" class="ik">Menüye dön</button><div id="ylist"></div>
+</div>
+</section>
+
 <footer>İsmail Sütçü<br>Reşadiye Mah. Şehit Teğmen Yavuzer Cad. No. 47<br>Çorlu / Tekirdağ</footer>
 </main>
 <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA1UifssahfQH7qZIku5IpOCHzvMp3j_E8",
+  authDomain: "begendikkafe.firebaseapp.com",
+  projectId: "begendikkafe",
+  storageBucket: "begendikkafe.firebasestorage.app",
+  messagingSenderId: "753584349884",
+  appId: "1:753584349884:web:ce65f75af214ce35cd26b9",
+  measurementId: "G-NE0PDLEBMG"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+const DOC_REF = db.collection('begendik_kafe').doc('menu');
+
 const $=i=>document.getElementById(i),tl=n=>n+'.- ₺',esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-let U=[{a:'Menü 1: Bizim Köfte, 200 gr.',f:350},{a:'Menü 2: Bizim Köfte, 300 gr.',f:520},{a:'Menü 3: Bizim Köfte, 500 gr.',f:860}],S=[];
+let U=[{a:'Menü 1: Bizim Köfte, 200 gr.',f:350,k:'Köfteler'},{a:'Menü 2: Bizim Köfte, 300 gr.',f:520,k:'Köfteler'},{a:'Menü 3: Bizim Köfte, 500 gr.',f:860,k:'Köfteler'}],S=[];
 let K=['Köfteler'];
-try{U=JSON.parse(localStorage.getItem('bk'))||U;K=JSON.parse(localStorage.getItem('bkk'))||K}catch(e){}
-U.forEach(u=>u.k=u.k||K[0]||'Köfteler');
 const SEC={Ekmek:['İstiyorum','İstemiyorum'],'Yanına birini seçin':['İstemiyorum','Çoban salata (soğanlı)','Çoban salata (soğansız)','Piyaz (soğanlı)','Piyaz (soğansız)','Tatlı: Sütlaç','Tatlı: Revani','Tatlı: Kemalpaşa']};
 const res=u=>u.r?`<img src="${u.r}" alt="${esc(u.a)}">`:'<div class="bos">Resim eklenmedi</div>';
 let G='';
+
+// Canlı veriyi Firebase Firestore'dan dinle
+DOC_REF.onSnapshot(doc => {
+  $('durum').textContent = 'Canlı Bağlı';
+  if (doc.exists) {
+    const data = doc.data();
+    if (Array.isArray(data.K) && data.K.length) K = data.K;
+    if (Array.isArray(data.U)) U = data.U;
+    U.forEach(u => u.k = u.k || K[0] || 'Köfteler');
+  }
+  ciz();
+}, err => {
+  $('durum').textContent = 'Bağlantı Hatası';
+  console.error(err);
+});
+
+// Giriş durumunu takip et
+auth.onAuthStateChanged(user => {
+  if (user) {
+    $('girisKutusu').hidden = true;
+    $('yonIcerik').hidden = false;
+  } else {
+    $('girisKutusu').hidden = false;
+    $('yonIcerik').hidden = true;
+  }
+});
+
+$('girisYap').onclick = () => {
+  const e = $('gEmail').value.trim(), p = $('gSifre').value;
+  $('gUy').textContent = 'Giriş yapılıyor...';
+  auth.signInWithEmailAndPassword(e, p)
+    .then(() => { $('gUy').textContent = ''; })
+    .catch(err => { $('gUy').textContent = 'Hata: E-posta veya şifre yanlış.'; });
+};
+$('cikisYap').onclick = () => auth.signOut();
+
 function ciz(){
 if(!K.includes(G))G='';
 const kart=(u,i)=>`<article class="k">${res(u)}<div class="sat"><b>${esc(u.a)}</b><b style="white-space:nowrap">${tl(u.f)}</b></div><div class="ac">${esc(u.d||'')}</div>
@@ -55,12 +125,24 @@ $('nav').innerHTML=['',...K].map(k=>`<button class="ik" data-git="${esc(k)}" ari
 $('ykat').innerHTML=K.map(k=>`<option>${esc(k)}</option>`).join('');
 $('klist').innerHTML=K.map((k,i)=>`<div class="sat"><span>${esc(k)}</span><button class="ik" data-ks="${i}">Çıkar</button></div>`).join('');
 $('ylist').innerHTML=U.map((u,i)=>`<div class="sat"><span>${esc(u.a)}, ${tl(u.f)}</span><button class="ik" data-sil="${i}">Çıkar</button></div><input data-ed="${i}" data-f="a" value="${esc(u.a)}" aria-label="Ürün adı"><input data-ed="${i}" data-f="f" type="number" min="1" value="${u.f}" aria-label="Fiyat"><select data-ed="${i}" data-f="k" aria-label="Kategori">${K.map(k=>`<option${k===u.k?' selected':''}>${esc(k)}</option>`).join('')}</select><label>Resmi değiştir<input data-ed="${i}" data-f="r" type="file" accept="image/*"></label><input data-ac="${i}" value="${esc(u.d||'')}" placeholder="Açıklama yazın" aria-label="Açıklama"><label style="display:block;margin-bottom:14px"><input type="checkbox" data-sc="${i}" ${u.s===false?'':'checked'} style="width:auto"> Ücretsiz seçenekler</label>`).join('')}
+
 function sepet(){
 const t=S.reduce((n,x)=>n+x.f,0);
 $('sac').textContent=`Sepetim (${S.length})`;
 $('sbas').textContent=`Sepetim (${S.length} ürün, ${tl(t)})`;
 $('liste').innerHTML=S.length?S.map((x,i)=>`<div class="sat"><span>${esc(x.a)}<br><small>${x.o}</small></span><span>${tl(x.f)} <button class="ik" data-c="${i}" aria-label="Sepetten çıkar">×</button></span></div>`).join('')+`<div class="sat"><b>Toplam</b><b>${tl(t)}</b></div>`:'<p>Sepetiniz boş, menüden ürün ekleyin.</p>'}
-function kaydet(){try{localStorage.setItem('bk',JSON.stringify(U));localStorage.setItem('bkk',JSON.stringify(K))}catch(e){alertYaz('Kaydedilemedi, resim çok büyük olabilir.')}ciz()}
+
+function kaydet(){
+  $('yonDurum').textContent = 'Kaydediliyor...';
+  DOC_REF.set({ K, U })
+    .then(() => { $('yonDurum').textContent = 'Canlı kaydedildi! Tüm cihazlarda güncel.'; })
+    .catch(err => {
+      $('yonDurum').textContent = 'Kayıt hatası: ' + err.message;
+      alertYaz('Kaydedilemedi. Yetkiniz veya internetiniz olmayabilir.');
+    });
+  ciz();
+}
+
 const alertYaz=m=>$('uy').textContent=m;
 let n=0,z;$('logo').onclick=()=>{clearTimeout(z);z=setTimeout(()=>n=0,1500);if(++n===5){n=0;$('yon').hidden=false;$('yon').scrollIntoView()}};
 document.addEventListener('click',e=>{const d=e.target.dataset;
@@ -75,15 +157,18 @@ if(d.c!==undefined){S.splice(d.c,1);sepet()}
 if(d.sil!==undefined){if(e.target.textContent==='Emin misiniz?'){U.splice(d.sil,1);kaydet()}else e.target.textContent='Emin misiniz?'}});
 $('kekle').onclick=()=>{const k=$('kad').value.trim();if(!k||K.includes(k))return;K.push(k);$('kad').value='';kaydet()};
 $('sac').onclick=()=>{const p=$('sepet');p.open=!p.open;if(p.open)p.scrollIntoView()};
-document.addEventListener('input',e=>{const i=e.target.dataset.ac;if(i===undefined)return;U[i].d=e.target.value;try{localStorage.setItem('bk',JSON.stringify(U))}catch(x){}});
-document.addEventListener('change',e=>{const i=e.target.dataset.sc;if(i===undefined)return;U[i].s=e.target.checked;try{localStorage.setItem('bk',JSON.stringify(U))}catch(x){}});
-function kucult(d,son){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),o=Math.min(1,600/im.width);c.width=im.width*o;c.height=im.height*o;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);son(c.toDataURL('image/jpeg',.7))};im.src=fr.result};fr.readAsDataURL(d)}
+
+let acTimer;
+document.addEventListener('input',e=>{const i=e.target.dataset.ac;if(i===undefined)return;U[i].d=e.target.value;clearTimeout(acTimer);acTimer=setTimeout(()=>DOC_REF.set({K,U}),800)});
+document.addEventListener('change',e=>{const i=e.target.dataset.sc;if(i===undefined)return;U[i].s=e.target.checked;kaydet()});
+
+function kucult(d,son){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),o=Math.min(1,500/im.width);c.width=im.width*o;c.height=im.height*o;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);son(c.toDataURL('image/jpeg',.65))};im.src=fr.result};fr.readAsDataURL(d)}
 document.addEventListener('change',e=>{const t=e.target,i=t.dataset.ed,f=t.dataset.f;if(i===undefined)return;const u=U[i];
 if(f==='r'){if(t.files[0])kucult(t.files[0],r=>{u.r=r;kaydet()});return}
-const v=f==='f'?+t.value:t.value.trim();if(!v||v<0){t.value=u[f];return}u[f]=v;try{localStorage.setItem('bk',JSON.stringify(U))}catch(x){}});
+const v=f==='f'?+t.value:t.value.trim();if(!v||v<0){t.value=u[f];return}u[f]=v;kaydet()});
 $('don').onclick=()=>{$('yon').hidden=true;G='';ciz();window.scrollTo(0,0)};
 $('ekle').onclick=()=>{const a=$('yad').value.trim(),f=+$('yfi').value,d=$('yres').files[0];const k=$('ykat').value;if(!a||!f||!k){$('yad').focus();return}
-const bitir=r=>{U.push({a,f,r,k,d:$('yac').value.trim(),s:$('ysc').checked});$('ysc').checked=true;$('yac').value='';kaydet();$('yad').value=$('yfi').value=$('yres').value=''};
+const bitir=r=>{U.push({a,f,r:r||'',k,d:$('yac').value.trim(),s:$('ysc').checked});$('ysc').checked=true;$('yac').value='';kaydet();$('yad').value=$('yfi').value=$('yres').value=''};
 if(!d)return bitir();kucult(d,bitir)};
 $('gonder').onclick=e=>{const ad=$('ad').value.trim(),adr=$('adres').value.trim(),gel=$('tes').value==='Gel al',o=$('ode').value;
 const tel=$('telno').value.trim();
@@ -93,4 +178,3 @@ alertYaz('');const m=`Beğendik Kafe siparişi\n${S.map(x=>`- ${x.a} (${x.o||'se
 e.target.href='https://wa.me/905051349359?text='+encodeURIComponent(m)};
 ciz();sepet();
 </script></body></html>
-

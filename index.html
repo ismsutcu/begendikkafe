@@ -51,7 +51,9 @@ summary{cursor:pointer;margin:8px 0;color:var(--ac);font-weight:600}
   </div>
   <h3>Kategoriler</h3><input id="kad" placeholder="Yeni kategori adı"><button id="kekle">Kategori ekle</button><p id="kuy" role="alert"></p><div id="klist"></div>
   <h3>Ürünler</h3><select id="ykat" aria-label="Kategori"></select><input id="yad" placeholder="Ürün / menü adı"><input id="yfi" type="number" min="0" placeholder="Fiyat (₺)"><input id="yac" placeholder="Açıklama (isteğe bağlı)"><label style="display:block"><input id="ysc" type="checkbox" checked style="width:auto"> Ücretsiz seçenekler olsun</label>
-  <label>Resim<input id="yres" type="file" accept="image/*"></label>
+  <label style="display:block;margin-top:8px;font-weight:600">Resim Linki (GitHub)
+    <input id="yres" type="url" placeholder="GitHub resim linkini buraya yapıştırın">
+  </label>
   <button id="ekle">Ürünü ekle</button> <button id="don" class="ik">Menüye dön</button><div id="ylist"></div>
 </div>
 </section>
@@ -74,6 +76,17 @@ const auth = firebase.auth();
 const DOC_REF = db.collection('begendik_kafe').doc('menu');
 
 const $=i=>document.getElementById(i),tl=n=>n+'.- ₺',esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+// GitHub /blob/ linkini otomatik olarak raw linkine çevirir
+function linkDuzelt(url){
+  if(!url)return '';
+  let u=url.trim();
+  if(u.includes('github.com/') && u.includes('/blob/')){
+    u=u.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/');
+    u=u.replace('?raw=true','');
+  }
+  return u;
+}
+
 let U=[{a:'Menü 1: Bizim Köfte, 200 gr.',f:350,k:'Köfteler'},{a:'Menü 2: Bizim Köfte, 300 gr.',f:520,k:'Köfteler'},{a:'Menü 3: Bizim Köfte, 500 gr.',f:860,k:'Köfteler'}],S=[];
 let K=['Köfteler'];
 const SEC={Ekmek:['İstiyorum','İstemiyorum'],'Yanına birini seçin':['İstemiyorum','Çoban salata (soğanlı)','Çoban salata (soğansız)','Piyaz (soğanlı)','Piyaz (soğansız)','Tatlı: Sütlaç','Tatlı: Revani','Tatlı: Kemalpaşa']};
@@ -124,7 +137,7 @@ $('menu').innerHTML=K.filter(k=>!G||k===G).map(k=>{const h=U.map((u,i)=>u.k===k?
 $('nav').innerHTML=['',...K].map(k=>`<button class="ik" data-git="${esc(k)}" aria-pressed="${k===G}">${esc(k)||'Tümü'}</button>`).join('');
 $('ykat').innerHTML=K.map(k=>`<option>${esc(k)}</option>`).join('');
 $('klist').innerHTML=K.map((k,i)=>`<div class="sat"><span>${esc(k)}</span><button class="ik" data-ks="${i}">Çıkar</button></div>`).join('');
-$('ylist').innerHTML=U.map((u,i)=>`<div class="sat"><span>${esc(u.a)}, ${tl(u.f)}</span><button class="ik" data-sil="${i}">Çıkar</button></div><input data-ed="${i}" data-f="a" value="${esc(u.a)}" aria-label="Ürün adı"><input data-ed="${i}" data-f="f" type="number" min="1" value="${u.f}" aria-label="Fiyat"><select data-ed="${i}" data-f="k" aria-label="Kategori">${K.map(k=>`<option${k===u.k?' selected':''}>${esc(k)}</option>`).join('')}</select><label>Resmi değiştir<input data-ed="${i}" data-f="r" type="file" accept="image/*"></label><input data-ac="${i}" value="${esc(u.d||'')}" placeholder="Açıklama yazın" aria-label="Açıklama"><label style="display:block;margin-bottom:14px"><input type="checkbox" data-sc="${i}" ${u.s===false?'':'checked'} style="width:auto"> Ücretsiz seçenekler</label>`).join('')}
+$('ylist').innerHTML=U.map((u,i)=>`<div class="sat"><span>${esc(u.a)}, ${tl(u.f)}</span><button class="ik" data-sil="${i}">Çıkar</button></div><input data-ed="${i}" data-f="a" value="${esc(u.a)}" aria-label="Ürün adı"><input data-ed="${i}" data-f="f" type="number" min="1" value="${u.f}" aria-label="Fiyat"><select data-ed="${i}" data-f="k" aria-label="Kategori">${K.map(k=>`<option${k===u.k?' selected':''}>${esc(k)}</option>`).join('')}</select><label>Resim Linki (GitHub)<input data-ed="${i}" data-f="r" type="url" value="${esc(u.r||'')}" placeholder="GitHub resim linkini yapıştırın"></label><input data-ac="${i}" value="${esc(u.d||'')}" placeholder="Açıklama yazın" aria-label="Açıklama"><label style="display:block;margin-bottom:14px"><input type="checkbox" data-sc="${i}" ${u.s===false?'':'checked'} style="width:auto"> Ücretsiz seçenekler</label>`).join('')}
 
 function sepet(){
 const t=S.reduce((n,x)=>n+x.f,0);
@@ -162,14 +175,12 @@ let acTimer;
 document.addEventListener('input',e=>{const i=e.target.dataset.ac;if(i===undefined)return;U[i].d=e.target.value;clearTimeout(acTimer);acTimer=setTimeout(()=>DOC_REF.set({K,U}),800)});
 document.addEventListener('change',e=>{const i=e.target.dataset.sc;if(i===undefined)return;U[i].s=e.target.checked;kaydet()});
 
-function kucult(d,son){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),o=Math.min(1,500/im.width);c.width=im.width*o;c.height=im.height*o;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);son(c.toDataURL('image/jpeg',.65))};im.src=fr.result};fr.readAsDataURL(d)}
 document.addEventListener('change',e=>{const t=e.target,i=t.dataset.ed,f=t.dataset.f;if(i===undefined)return;const u=U[i];
-if(f==='r'){if(t.files[0])kucult(t.files[0],r=>{u.r=r;kaydet()});return}
+if(f==='r'){u.r=linkDuzelt(t.value);kaydet();return}
 const v=f==='f'?+t.value:t.value.trim();if(!v||v<0){t.value=u[f];return}u[f]=v;kaydet()});
 $('don').onclick=()=>{$('yon').hidden=true;G='';ciz();window.scrollTo(0,0)};
-$('ekle').onclick=()=>{const a=$('yad').value.trim(),f=+$('yfi').value,d=$('yres').files[0];const k=$('ykat').value;if(!a||!f||!k){$('yad').focus();return}
-const bitir=r=>{U.push({a,f,r:r||'',k,d:$('yac').value.trim(),s:$('ysc').checked});$('ysc').checked=true;$('yac').value='';kaydet();$('yad').value=$('yfi').value=$('yres').value=''};
-if(!d)return bitir();kucult(d,bitir)};
+$('ekle').onclick=()=>{const a=$('yad').value.trim(),f=+$('yfi').value,r=linkDuzelt($('yres').value);const k=$('ykat').value;if(!a||!f||!k){$('yad').focus();return}
+U.push({a,f,r,k,d:$('yac').value.trim(),s:$('ysc').checked});$('ysc').checked=true;$('yac').value='';kaydet();$('yad').value=$('yfi').value=$('yres').value=''};
 $('gonder').onclick=e=>{const ad=$('ad').value.trim(),adr=$('adres').value.trim(),gel=$('tes').value==='Gel al',o=$('ode').value;
 const tel=$('telno').value.trim();
 if(!S.length||!ad||tel.replace(/\D/g,'').length<10||(!gel&&!adr)||!o){e.preventDefault();alertYaz('Ürün, ad soyad, telefon, adres ve ödeme seçimini tamamlayın.');return}
